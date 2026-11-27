@@ -107,7 +107,11 @@ public class Summoner : BaseCharacter
     }
     public override void SetAbilityIcon()
     {
-        if (characterUI != null) characterUI.AbilityCurrentIcon.sprite = characterUI.AbilityIcons[1];
+        if (characterUI != null)
+        {
+            characterUI.AbilityCurrentIcon.sprite = characterUI.AbilityIcons[1];
+            characterUI.AbilityType.text = "Drag";
+        }
         if (DragAbility.instance != null) DragAbility.instance.SetDragType(DragAbility.AbilityDragType.WaypointPlacement);
     }
     public override void Ability(Vector3 position)

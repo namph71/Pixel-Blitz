@@ -6,23 +6,18 @@ using UnityEngine.SceneManagement;
 
 public class Authenticator : MonoBehaviour
 {
-    // Start is called before the first frame update
     public TMP_InputField username_Login;
     public TMP_InputField password_Login;
     public TMP_InputField username_Signup;
     public TMP_InputField password_Signup;
     public GameObject Text_Wrong;
     private UserData newUser;
+
     void Start()
     {
         Text_Wrong.SetActive(false);
     }
 
-    // Update is called once per frame
-    void Update()
-    {
-
-    }
     public void SignUp()
     {
         newUser = new UserData(); // khi tạo user mới thì cho nó bộ nhớ
@@ -52,23 +47,27 @@ public class Authenticator : MonoBehaviour
         // lưu vào save manager: lưu vào cái mảng trước rồi lưu vào json
         AccountSaveManager.instance.UserAccounts.userDatas.Add(newUser);
         AccountSaveManager.instance.SaveAccounts();
-        // Trực tiếp bước vào main menu với acc mới đăng nhập luôn
-        AccountSaveManager.CurrentAccount = newUser;
         // Lưu vào playerprefs để lần sau khỏi phải đăng nhập lại
-        PlayerPrefs.SetString(UserDataKey.USERNAME_KEY, username_Signup.text);
-        // SceneManager.LoadScene(SceneKey.MainMenu);
+        PlayerPrefs.SetString(UserDataKey.USERNAME_KEY, newUser.Username);
+        PlayerPrefs.Save();
+        // Đổi tài khoản + nạp lại túi đồ, vũ khí, lịch sử đấu theo acc mới
+        AccountSaveManager.instance.SetCurrentAccount(newUser);
         SceneKey.targetScene = SceneKey.MainMenu;
         SceneManager.LoadSceneAsync(SceneKey.LoadingScene);
     }
+
     public void LogIn()
     {
         for (int i = 0; i < AccountSaveManager.instance.UserAccounts.userDatas.Count; i++)
         {
-            if (username_Login.text == AccountSaveManager.instance.UserAccounts.userDatas[i].Username && password_Login.text == AccountSaveManager.instance.UserAccounts.userDatas[i].Password)
+            UserData account = AccountSaveManager.instance.UserAccounts.userDatas[i];
+            if (username_Login.text == account.Username && password_Login.text == account.Password)
             {
-                AccountSaveManager.CurrentAccount = AccountSaveManager.instance.UserAccounts.userDatas[i]; // không tạo checkuser rồi compare nhé
                 // Lưu vào playerprefs để lần sau khỏi phải đăng nhập lại
-                PlayerPrefs.SetString(UserDataKey.USERNAME_KEY, username_Login.text);
+                PlayerPrefs.SetString(UserDataKey.USERNAME_KEY, account.Username);
+                PlayerPrefs.Save();
+                // Đổi tài khoản + nạp lại túi đồ, vũ khí, lịch sử đấu theo acc này
+                AccountSaveManager.instance.SetCurrentAccount(account);
                 SceneKey.targetScene = SceneKey.MainMenu;
                 SceneManager.LoadSceneAsync(SceneKey.LoadingScene);
                 return;

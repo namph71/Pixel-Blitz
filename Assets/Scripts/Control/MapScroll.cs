@@ -1,64 +1,86 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Tilemaps;
-using UnityEngine.UI;
 
 public class MapScroll : MonoBehaviour, IPointerDownHandler, IBeginDragHandler, IEndDragHandler, IDragHandler
 {
     private Camera camera;
     private Vector3 dragOrigin;
     private Tilemap tilemap;
+    private Bounds mapBounds;     // Bounds của map trong world space
+    private float baseOrthoSize;  // Kích thước camera gốc (giá trị thiết kế ban đầu)
+
+    [Tooltip("Thu hẹp vùng giới hạn vào trong (world unit), dùng nếu mép tilemap có viền xấu")]
+    [SerializeField] private float edgePadding = 0f;
+
     private void Awake()
     {
         camera = Camera.main;
+        baseOrthoSize = camera.orthographicSize;
         tilemap = ModeManager.instance.currentMap.ViewBounds;
+        CalculateMapBounds();
     }
+
+    /// <summary>
+    /// Tính bounds của tilemap trong world space (đã tính cả scale/position của tilemap)
+    /// </summary>
+    private void CalculateMapBounds()
+    {
+        if (tilemap == null) return;
+        tilemap.CompressBounds(); // Bỏ các ô trống thừa ở rìa
+        Bounds local = tilemap.localBounds;
+        Vector3 min = tilemap.transform.TransformPoint(local.min);
+        Vector3 max = tilemap.transform.TransformPoint(local.max);
+        mapBounds = new Bounds();
+        mapBounds.SetMinMax(Vector3.Min(min, max), Vector3.Max(min, max));
+        mapBounds.Expand(-edgePadding * 2f);
+    }
+
     public void OnPointerDown(PointerEventData eventData)
     {
         dragOrigin = camera.ScreenToWorldPoint(eventData.position);
-        Vector2 screenPos = eventData.position;
-        Ray ray = Camera.main.ScreenPointToRay(screenPos);
-        // Raycast kiểm tra xem có trúng CharacterControl không
-        RaycastHit2D hit = Physics2D.Raycast(ray.origin, ray.direction); // raycast như này mới trúng được collider của character mà check
-        if (hit.collider != null)
+
+        // Raycast kiểm tra xem có trúng CharacterControll không
+        Ray ray = camera.ScreenPointToRay(eventData.position);
+        RaycastHit2D hit = Physics2D.Raycast(ray.origin, ray.direction);
+        if (hit.collider != null && hit.collider.GetComponent<CharacterControll>() != null)
         {
-            // Nếu object trúng có component CharacterControl thì bỏ qua UI_Off()
-            if (hit.collider.GetComponent<CharacterControll>() != null)
-            {
-                return; // không làm gì cả
-            }
+            return; // Nhấn vào character thì không tắt UI
         }
+
         if (CharacterUIControll.instance != null)
         {
             CharacterUIControll.instance.UI_Off();
         }
     }
-    public void OnBeginDrag(PointerEventData eventData)
-    {
-    }
-    public void OnEndDrag(PointerEventData eventData)
-    {
 
-    }
+    public void OnBeginDrag(PointerEventData eventData) { }
+
+    public void OnEndDrag(PointerEventData eventData) { }
+
     public void OnDrag(PointerEventData eventData)
     {
-        Vector3 MousePosition = camera.ScreenToWorldPoint(eventData.position);
-        camera.transform.position += -MousePosition + dragOrigin;
+        Vector3 mousePosition = camera.ScreenToWorldPoint(eventData.position);
+        camera.transform.position += dragOrigin - mousePosition;
     }
+
     private void LateUpdate()
     {
-        if (tilemap != null)
-        {
-            float max_X = (tilemap.localBounds.extents.x - 2) / 2f;
-            float max_Y = (tilemap.localBounds.extents.y - 2) / 2f;
-            float min_X = (-tilemap.localBounds.extents.x + 2) / 2f;
-            float min_Y = (-tilemap.localBounds.extents.y + 2) / 2f;
-            Vector3 CorrectPosition = camera.transform.position;
-            CorrectPosition.x = Mathf.Clamp(camera.transform.position.x, min_X, max_X);
-            CorrectPosition.y = Mathf.Clamp(camera.transform.position.y, min_Y, max_Y);
-            camera.transform.position = CorrectPosition;
-        }
+        if (tilemap == null) return;
+
+        // Kích thước tối đa để view không vượt quá map (theo cả chiều ngang và dọc)
+        float maxHalfHeight = Mathf.Min(mapBounds.extents.y, mapBounds.extents.x / camera.aspect);
+
+        // Luôn tính từ kích thước gốc -> màn hình hẹp lại thì camera trở về như cũ
+        camera.orthographicSize = Mathf.Min(baseOrthoSize, maxHalfHeight);
+
+        float halfHeight = camera.orthographicSize;
+        float halfWidth = halfHeight * camera.aspect;
+
+        // Clamp tâm camera sao cho mép camera không vượt mép map
+        Vector3 pos = camera.transform.position;
+        pos.x = Mathf.Clamp(pos.x, mapBounds.min.x + halfWidth, mapBounds.max.x - halfWidth);
+        pos.y = Mathf.Clamp(pos.y, mapBounds.min.y + halfHeight, mapBounds.max.y - halfHeight);
+        camera.transform.position = pos;
     }
 }

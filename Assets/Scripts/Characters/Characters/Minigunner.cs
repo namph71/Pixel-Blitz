@@ -9,7 +9,11 @@ public class Minigunner : BaseCharacter
     private GameObject currentClone;
     public override void SetAbilityIcon()
     {
-        characterUI.AbilityCurrentIcon.sprite = characterUI.AbilityIcons[0];
+        if (characterUI != null)
+        {
+            characterUI.AbilityCurrentIcon.sprite = characterUI.AbilityIcons[0];
+            characterUI.AbilityType.text = "Drag";
+        }
         DragAbility.instance.SetDragType(DragAbility.AbilityDragType.GroundPlacement);
         DragAbility.instance.SetDragRange(ClonePrefab.profile.characterLevelDatas[4].RangeStat * characterWeapon.WeaponEquipped.GetBuff(PerkType.Range));
     }

@@ -213,7 +213,11 @@ public class Wizard : BaseCharacter
     }
     public override void SetAbilityIcon()
     {
-        characterUI.AbilityCurrentIcon.sprite = characterUI.AbilityIcons[2];
+        if (characterUI != null)
+        {
+            characterUI.AbilityCurrentIcon.sprite = characterUI.AbilityIcons[2];
+            characterUI.AbilityType.text = "Tap";
+        }
         DragAbility.instance.SetDragType(DragAbility.AbilityDragType.None);
         DragAbility.instance.enabled = false;
     }

@@ -49,6 +49,7 @@ public class CharacterUIControll : MonoBehaviour
     public Button UpgradeButton;
     public Button AbilityButton;
     public Image AbilityCurrentIcon;
+    public TextMeshProUGUI AbilityType;
     public Sprite[] AbilityIcons;
     [Header("Info Pool Settings")]
     [SerializeField] private TextMeshProUGUI infoPrefab; // Kéo Prefab dòng chữ vào đây
@@ -84,20 +85,32 @@ public class CharacterUIControll : MonoBehaviour
     {
         if (EconomyManager.instance != null)
         {
-            if (CurrentCharacter.GetUpgradeCost() <= EconomyManager.instance.PlayerCoin) 
+            if (CurrentCharacter.GetUpgradeCost() <= EconomyManager.instance.PlayerCoin)
             {
                 EconomyManager.instance.Purchase(CurrentCharacter.GetUpgradeCost());
                 EconomyManager.instance.Change_CurrentCoin();
                 if (SoundManager.Instance != null) SoundManager.Instance.UISource.PlayOneShot(SoundManager.Instance.Upgrade_Sound);
                 CurrentCharacter.Upgrade();
+
+                // Refresh UI sau khi upgrade
+                CurrentCharacter.SetUpgradeInformation();
+                ShowAttackPriority();
+
+                // Khoá nút nếu đã max level
+                if (CurrentCharacter.GetLevel() >= 4 || CurrentCharacter.GetType() == typeof(MinigunnerClone))
+                {
+                    UpgradeButton.interactable = false;
+                }
+
+                Canvas.ForceUpdateCanvases();
+                LayoutRebuilder.ForceRebuildLayoutImmediate(UpgradeContent);
             }
             else
             {
                 EconomyManager.instance.Announce_CantUpgrade(CurrentCharacter.GetUpgradeCost());
             }
         }
-        // Ngoai if
-        UI_Off();
+        // Bỏ UI_Off() ở đây
     }
     public void Sell()
     {
