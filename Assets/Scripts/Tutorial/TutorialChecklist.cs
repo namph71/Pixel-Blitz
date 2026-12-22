@@ -35,7 +35,7 @@ public class TutorialChecklist : MonoBehaviour
         yield return new WaitForSeconds(2);
         // Move the checklist to the left;
         Sequence sequence = DOTween.Sequence();
-        sequence.Append(transform.DOMoveX(-400, 1f));
+        sequence.Append(transform.DOMoveX(-635, 1f));
         sequence.OnComplete(() => { Checklist.gameObject.SetActive(false); });
     }
     public void Appear()
@@ -43,6 +43,6 @@ public class TutorialChecklist : MonoBehaviour
         Checklist.gameObject.SetActive(true);
         // Move the checklist to the left;
         Sequence sequence = DOTween.Sequence();
-        sequence.Append(transform.DOMoveX(0, 1f));
+        sequence.Append(transform.DOMoveX(635, 1f));
     }
 }
