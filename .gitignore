@@ -98,3 +98,11 @@ InitTestScene*.unity*
 # Auto-generated scenes by play mode tests
 /[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
 *.keystore
+
+# Paid / third-party assets
+Assets/SPUM/
+Assets/SPUM.meta
+Assets/OutsidePackages/
+Assets/OutsidePackages.meta
+Assets/AllIn1SpriteShader/
+Assets/AllIn1SpriteShader.meta
